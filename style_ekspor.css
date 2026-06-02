@@ -1,0 +1,85 @@
+/* 
+==========================================================================
+PixelMind — Visual Stylesheet & Aesthetic Palette
+Design Theme: Cosmic Slates with Neon & Hologram Gradients
+==========================================================================
+*/
+
+:root {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #09080d;
+}
+
+/* Custom Scrollbar Styles */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09080d;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e1b29;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2e2a44;
+}
+
+/* Pulse Glowing Animation for Generator Status */
+.pulse-glowing {
+  animation: pulse-ring 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+  }
+}
+
+/* Custom Background Blurs and Animations */
+.animate-duration-1000 {
+  animation-duration: 1000ms;
+}
+
+/* Base style modifications for transitions */
+.ratio-btn, #styleSelector, #geminiApiKey, #promptInput {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Custom Hover & Interactive State Effects */
+.ratio-btn:hover {
+  transform: translateY(-1px);
+}
+
+.href-tag {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.href-tag:hover {
+  background-color: rgba(139, 92, 246, 0.15) !important;
+  border-color: #8b5cf6 !important;
+  color: #fff !important;
+}
+
+/* Toast animations */
+.show-toast {
+  transform: translateY(0) !important;
+  opacity: 1 !important;
+}

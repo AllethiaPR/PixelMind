@@ -1,0 +1,6 @@
+{
+  "name": "PixelMind",
+  "description": "AI Image Generator Studio",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelMind — Gemini AI Image Generator</title>
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom CSS File -->
+    <link rel="stylesheet" href="style_ekspor.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            purple: '#8b5cf6',
+                            'purple-light': '#a78bfa',
+                            dark: '#0f0e17',
+                            darker: '#09080d',
+                            gray: '#1e1b29',
+                            border: '#2e2a44',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-darker text-gray-100 font-sans min-h-screen flex flex-col selection:bg-brand-purple selection:text-white">
+
+    <!-- Back Glow Effect -->
+    <div class="fixed top-0 left-1/4 w-[500px] h-[500px] bg-brand-purple/10 rounded-full blur-[150px] -z-10 pointer-events-none"></div>
+    <div class="fixed bottom-0 right-1/4 w-[400px] h-[400px] bg-cyan-500/5 rounded-full blur-[130px] -z-10 pointer-events-none"></div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="flex-1 flex flex-col max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <!-- HEADER -->
+        <header class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 mb-8 border-b border-brand-border">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-purple to-cyan-500 flex items-center justify-center font-mono font-extrabold text-white text-xl tracking-wider shadow-lg shadow-brand-purple/20">
+                    PM
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight font-mono text-white leading-none">
+                        Pixel<span class="text-brand-purple-light">Mind</span> <span class="text-xs bg-brand-purple/20 border border-brand-purple/30 text-brand-purple-light px-2 py-0.5 rounded-full font-sans uppercase font-semibold">Offline-Ready</span>
+                    </h1>
+                    <p class="text-[11px] text-gray-500 font-mono tracking-wider mt-1">Single-Page Gemini Image Generator</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <div class="relative w-full sm:w-80">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-500">🔑</span>
+                    <input 
+                        type="password" 
+                        id="geminiApiKey" 
+                        placeholder="Masukkan Gemini API Key (AIzaSy...)" 
+                        class="w-full pl-9 pr-20 py-2.5 bg-brand-gray border border-brand-border rounded-xl text-xs placeholder-gray-500 focus:border-brand-purple focus:ring-1 focus:ring-brand-purple transition outline-none font-mono"
+                    >
+                    <button 
+                        id="btnSaveKey" 
+                        class="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-brand-purple hover:bg-brand-purple-light text-white font-semibold text-[10px] rounded-lg transition active:scale-95"
+                    >
+                        Simpan
+                    </button>
+                </div>
+                <button 
+                    id="btnClearKey" 
+                    title="Hapus API Key" 
+                    class="p-2.5 bg-brand-gray hover:bg-rose-500/10 border border-brand-border rounded-xl text-gray-400 hover:text-rose-400 transition"
+                >
+                    🗑️
+                </button>
+            </div>
+        </header>
+
+        <!-- NO API KEY WARNING HUB -->
+        <div id="apiWarning" class="mb-6 p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex items-start gap-3 hidden">
+            <span class="text-xl">⚠️</span>
+            <div>
+                <h5 class="text-xs font-bold text-amber-500">Gemini API Key Diperlukan</h5>
+                <p class="text-[11px] text-gray-400 mt-1 leading-relaxed">
+                    Sistem memerlukan Gemini API Key untuk melakukan request generate gambar secara langsung ke Google AI API. Key disimpan dengan aman di <b>localStorage</b> browser Anda saja.
+                </p>
+            </div>
+        </div>
+
+        <!-- WORKSPACE GRID -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- LEFT PANEL: CONTROLS (5 Cols) -->
+            <section class="lg:col-span-5 space-y-6">
+                
+                <!-- Prompt Card -->
+                <div class="p-5 bg-brand-gray/40 border border-brand-border rounded-2xl space-y-4 backdrop-blur-md">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-bold font-mono tracking-wide uppercase text-gray-300">✦ Prompt Deskripsi</label>
+                        <span id="charCount" class="text-[10px] font-mono text-gray-500">0/500</span>
+                    </div>
+                    
+                    <textarea 
+                        id="promptInput" 
+                        maxlength="500"
+                        placeholder="Contoh: Lukisan cat air kucing persia oranye berbulu lebat memakai kacamata retro bulat, sedang membaca buku tebal, latar suasana kamar hangat..."
+                        class="w-full h-32 bg-brand-gray border border-brand-border rounded-xl p-3 text-xs leading-relaxed text-gray-100 placeholder-gray-500 focus:border-brand-purple outline-none transition"
+                    ></textarea>
+
+                    <!-- Prompt Suggestion Shorts -->
+                    <div class="space-y-1.5">
+                        <p class="text-[10px] font-bold font-mono text-gray-500 uppercase tracking-widest">Inspirasi kata cepat</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="appendTag('photorealistic')" class="text-[10px] bg-brand-dark/50 border border-brand-border px-2 py-0.5 rounded href-tag text-gray-400 hover:text-white hover:border-brand-purple transition font-mono">+fotorealistik</button>
+                            <button onclick="appendTag('anime key visual')" class="text-[10px] bg-brand-dark/50 border border-brand-border px-2 py-0.5 rounded href-tag text-gray-400 hover:text-white hover:border-brand-purple transition font-mono">+anime</button>
+                            <button onclick="appendTag('cyberpunk neon')" class="text-[10px] bg-brand-dark/50 border border-brand-border px-2 py-0.5 rounded href-tag text-gray-400 hover:text-white hover:border-brand-purple transition font-mono">+cyberpunk</button>
+                            <button onclick="appendTag('pencil sketch texture')" class="text-[10px] bg-brand-dark/50 border border-brand-border px-2 py-0.5 rounded href-tag text-gray-400 hover:text-white hover:border-brand-purple transition font-mono">+sketsa</button>
+                            <button onclick="appendTag('bioluminescent glow')" class="text-[10px] bg-brand-dark/50 border border-brand-border px-2 py-0.5 rounded href-tag text-gray-400 hover:text-white hover:border-brand-purple transition font-mono">+glow</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aspect Ratio & Style Presets -->
+                <div class="p-5 bg-brand-gray/40 border border-brand-border rounded-2xl space-y-4 backdrop-blur-md">
+                    
+                    <!-- Aspect Ratio selection -->
+                    <div class="space-y-2.5">
+                        <label class="text-xs font-bold font-mono tracking-wide uppercase text-gray-300">Rasio Gambar</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button data-ratio="1:1" class="ratio-btn p-2 border border-brand-purple bg-brand-purple/10 text-white rounded-xl flex flex-col items-center justify-center gap-1.5 transition">
+                                <span class="block w-5 h-5 border-2 border-current rounded-sm"></span>
+                                <span class="text-[10px] font-mono leading-none">1:1</span>
+                            </button>
+                            <button data-ratio="16:9" class="ratio-btn p-2 border border-brand-border bg-brand-dark/40 text-gray-400 rounded-xl flex flex-col items-center justify-center gap-1.5 transition hover:border-brand-purple hover:text-white">
+                                <span class="block w-6 h-3 border-2 border-current rounded-sm"></span>
+                                <span class="text-[10px] font-mono leading-none">16:9</span>
+                            </button>
+                            <button data-ratio="9:16" class="ratio-btn p-2 border border-brand-border bg-brand-dark/40 text-gray-400 rounded-xl flex flex-col items-center justify-center gap-1.5 transition hover:border-brand-purple hover:text-white">
+                                <span class="block w-3.5 h-6 border-2 border-current rounded-sm"></span>
+                                <span class="text-[10px] font-mono leading-none">9:16</span>
+                            </button>
+                            <button data-ratio="4:3" class="ratio-btn p-2 border border-brand-border bg-brand-dark/40 text-gray-400 rounded-xl flex flex-col items-center justify-center gap-1.5 transition hover:border-brand-purple hover:text-white">
+                                <span class="block w-5.5 h-4 border-2 border-current rounded-sm"></span>
+                                <span class="text-[10px] font-mono leading-none">4:3</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visual Presets dropdown -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold font-mono tracking-wide uppercase text-gray-300">Gaya Visual</label>
+                        <select id="styleSelector" class="w-full bg-brand-dark border border-brand-border rounded-xl px-3 py-2.5 text-xs text-gray-200 focus:border-brand-purple outline-none cursor-pointer">
+                            <option value="Photorealistic">📷 Fotorealistik (HD, Real Camera)</option>
+                            <option value="Digital Art">🎨 Seni Digital (Vibrant, Artstation Concept)</option>
+                            <option value="Watercolor">💧 Cat Air (Soft Aesthetic Splash)</option>
+                            <option value="Anime">🌸 Anime (Makoto Shinkai Style, Cel-shaded)</option>
+                            <option value="Cyberpunk">🌃 Cyberpunk (Neon Lights, Rainy Dark)</option>
+                            <option value="Pencil Sketch">✏️ Sketsa Pensil (Charcoal on Paper)</option>
+                            <option value="Isometric 3D">🎲 Isometrik 3D Model (Cute Minimalist Blender)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Generate Action -->
+                <button 
+                    id="btnGenerate" 
+                    class="w-full py-4 bg-gradient-to-r from-brand-purple to-violet-700 hover:from-brand-purple-light hover:to-brand-purple text-white font-bold rounded-xl shadow-lg shadow-brand-purple/20 transition duration-300 flex items-center justify-center gap-2 text-sm disabled:opacity-40"
+                >
+                    <span id="btnIcon">✨</span>
+                    <span id="btnText">Generate Gambar AI</span>
+                </button>
+                
+            </section>
+
+            <!-- RIGHT PANEL: PREVIEW FRAME (7 Cols) -->
+            <section class="lg:col-span-7 space-y-6">
+                
+                <!-- Display Area -->
+                <div class="p-6 bg-brand-gray/30 border border-brand-border rounded-2xl flex flex-col min-h-[420px] items-center justify-center relative overflow-hidden backdrop-blur-md select-none">
+                    
+                    <!-- 1. Idle Container -->
+                    <div id="previewIdle" class="text-center max-w-sm space-y-4">
+                        <div class="w-16 h-16 rounded-2xl bg-brand-gray border border-brand-border flex items-center justify-center mx-auto text-3xl font-mono text-gray-500">
+                            ✦
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-gray-300">Studio Seni PixelMind</h3>
+                            <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                                Tulis deskripsi prompt kreatif Anda di panel kiri, pilih rasio/gaya, lalu jalankan eksekusi untuk melukis secara magis.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 2. Loading Container -->
+                    <div id="previewLoading" class="text-center space-y-5 hidden">
+                        <div class="relative w-14 h-14 mx-auto block">
+                            <div class="absolute inset-0 rounded-full border-2 border-brand-purple-light/25 border-t-brand-purple animate-spin"></div>
+                            <div class="absolute inset-2 rounded-full border border-cyan-400/25 border-t-cyan-400 animate-spin animate-duration-1000"></div>
+                        </div>
+                        <div class="space-y-1">
+                            <h4 class="text-xs font-bold text-brand-purple-light font-mono animate-pulse">Menghubungkan ke Gemini...</h4>
+                            <p id="loadingPhrase" class="text-[10px] text-gray-500 font-sans"></p>
+                        </div>
+                    </div>
+
+                    <!-- 3. Success Image Holder -->
+                    <div id="previewSuccess" class="w-full h-full flex flex-col items-center justify-center hidden relative group">
+                        
+                        <!-- Aspect Ratio Frame Wrapper (Dynamic) -->
+                        <div id="imageWrapper" class="overflow-hidden rounded-xl border border-brand-border bg-brand-dark/60 max-h-[480px] relative">
+                            <img id="outputImage" src="" alt="Gemini Generation Output" class="max-w-full h-auto object-contain transition group-hover:scale-105 duration-300" referrerPolicy="no-referrer">
+                        </div>
+
+                        <!-- Info HUD -->
+                        <div class="w-full mt-4 bg-brand-dark/40 border border-brand-border/60 p-3 rounded-xl flex items-center justify-between gap-4">
+                            <div class="overflow-hidden">
+                                <p id="resultPrompt" class="text-xs text-gray-200 font-medium truncate"></p>
+                                <p id="resultMeta" class="text-[10px] text-gray-500 font-mono mt-0.5 mt-1"></p>
+                            </div>
+                            <div class="flex gap-2 flex-shrink-0">
+                                <button id="btnCopyPrompt" title="Salin Prompt" class="p-2 bg-brand-gray border border-brand-border rounded-lg hover:border-brand-purple transition hover:text-white">📋</button>
+                                <button id="btnDownload" title="Unduh File" class="p-2 bg-brand-purple rounded-lg hover:bg-brand-purple-light transition hover:text-white">💾</button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- FOOTER & HISTORIC LOG -->
+        <footer class="mt-12 pt-6 border-t border-brand-border flex flex-col sm:flex-row items-center justify-between text-gray-500 text-[11px] gap-4 font-mono">
+            <div>
+                © 2026 PixelMind Premium-Exporter. Semua hak cipta dilindungi.
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://wa.me/6282214104274" target="_blank" class="hover:text-brand-purple transition">Hubungi Support</a>
+                <span>•</span>
+                <span>Powered by Gemini & Atg Studio</span>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Alert Toast HUD -->
+    <div id="toast" class="fixed bottom-6 right-6 px-4 py-3 bg-brand-purple/95 border border-brand-purple-light/25 rounded-xl shadow-lg text-xs font-semibold text-white transition-all transform translate-y-20 opacity-0 z-50 flex items-center gap-2">
+        <span id="toastIcon">💡</span>
+        <span id="toastMessage"></span>
+    </div>
+
+</body>
+</html>

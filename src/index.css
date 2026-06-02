@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+@theme {
+  --font-sans: 'Sora', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  
+  --color-bg: #07070f;
+  --color-bg2: #0e0e1a;
+  --color-bg3: #14141f;
+  --color-bg4: #1c1c2a;
+  
+  --color-border: rgba(255, 255, 255, 0.07);
+  --color-border2: rgba(255, 255, 255, 0.13);
+  
+  --color-accent-purple: #7c5cfc;
+  --color-accent-purple-light: #a78bfa;
+}
+
+body {
+  font-family: 'Sora', sans-serif;
+  background-color: #07070f;
+  color: #eeeef8;
+  height: 100%;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #1c1c2a;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+/* Pulse animation */
+@keyframes customPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.96); }
+}
+
+.pulse-glowing {
+  animation: customPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
